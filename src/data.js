@@ -76,6 +76,28 @@ export const WORKS = [
     ]),
     d: 'Dyqan online në Gjermani për streetwear të errët dhe oversize: shirts, hoodies dhe zip hoodies me dizajne unike.',
   },
+  {
+    t: 'Fafo Merch', c: 'Website dhe dyqane online', k: 'laptop',
+    url: 'https://wearfafo.com', domain: 'wearfafo.com',
+    tags: ['Shopify', 'Streetwear', 'Fashion', 'Suedi'],
+    banners: [
+      'https://wearfafo.com/cdn/shop/files/bureau-header-desktop-3840x1994.jpg?v=1795460086&width=1600',
+      'https://wearfafo.com/cdn/shop/files/R2-05384-019A.jpg?v=1774385995&width=1600',
+    ],
+    d: 'Brend streetwear nga Stokholmi: tees, hoodies, kapele, çanta dhe knitwear, me koleksione të reja dhe oferta sezonale.',
+  },
+  {
+    t: 'TechxTown UK', c: 'Website dhe dyqane online', k: 'laptop',
+    url: 'https://techxtown.shop', domain: 'techxtown.shop',
+    tags: ['Shopify', 'Smart Watch', 'Projektorë', 'UK'],
+    banners: [
+      'https://techxtown.shop/cdn/shop/files/a9394ff5-c7b0-4076-9b73-50dc65bc9b55.jpg?v=1774353604&width=1600',
+      'https://techxtown.shop/cdn/shop/files/Gemini_Generated_Image_fb1aylfb1aylfb1a.jpg?v=1788177996&width=1600',
+      'https://techxtown.shop/cdn/shop/files/imgi_2_800x800_6806017866A-1_1.webp?v=1788081733&width=1200',
+      'https://techxtown.shop/cdn/shop/files/Gemini_Generated_Image_m1xhs1m1xhs1m1xh.jpg?v=1795364468&width=1600',
+    ],
+    d: 'Dyqan online për tregun e Mbretërisë së Bashkuar me smart watch GPS dhe projektorë kompaktë, me dërgesë falas në UK.',
+  },
 ]
 export const STEPS = [
   ['Konsultimi','Njohja me biznesin dhe objektivat tuaja.'],
