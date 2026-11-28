@@ -65,6 +65,17 @@ export const WORKS = [
     ])],
     d: 'Dyqan online "Të gjitha në një vend": elektronikë, gadget-e, gaming dhe trotinetë elektrikë.',
   },
+  {
+    t: 'Zille Clothing', c: 'Website dhe dyqane online', k: 'laptop',
+    url: 'https://zille-clothing.de', domain: 'zille-clothing.de',
+    tags: ['Shopify', 'Streetwear', 'Fashion', 'Gjermani'],
+    banners: shop('zille-clothing.de', [
+      ['4f40b79c-c86a-4335-b1a6-5b86ec5144ae.jpg', 1783766980],
+      ['ef6abde9-0a32-4dc3-83ae-5dff2bf85037.jpg', 1783766980],
+      ['f1618dac-426d-4ce3-9a5c-957552d1244a.jpg', 1783766980],
+    ]),
+    d: 'Dyqan online në Gjermani për streetwear të errët dhe oversize: shirts, hoodies dhe zip hoodies me dizajne unike.',
+  },
 ]
 export const STEPS = [
   ['Konsultimi','Njohja me biznesin dhe objektivat tuaja.'],
