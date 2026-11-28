@@ -28,7 +28,8 @@ const shop = (host, files) => files.map(([f, v]) => `https://${host}/cdn/shop/fi
 export const WORKS = [
   {
     t: 'Tech x Town', c: 'Website dhe dyqane online', k: 'laptop',
-    url: 'https://techxtown.com',
+    url: 'https://www.techxtown.com', domain: 'techxtown.com',
+    tags: ['Shopify', 'E-commerce', 'Smart Watch', 'Gaming'],
     banners: ['/techxtown-home.jpg', ...shop('techxtown.com', [
       ['Untitled_1920_x_900_px_1920_x_900_px_385d5e95-36fd-4085-a28e-4f53ccc1555f.png', 1784820488],
       ['Untitled_design.png', 1784743218],
@@ -39,7 +40,8 @@ export const WORKS = [
   },
   {
     t: 'AB-COM', c: 'Website dhe dyqane online', k: 'phone',
-    url: 'https://abcom-ks.store',
+    url: 'https://www.abcom-ks.store', domain: 'abcom-ks.store',
+    tags: ['Shopify', 'Elektronikë', 'Shtëpi', 'KS · AL · MK'],
     banners: ['/abcom-home.jpg', ...shop('abcom-ks.store', [
       ['Smart_Home_Gadgets_on_Display.png', 1793486437],
       ['Modern_Phone_Accessories_on_a_Cozy_Desk.png', 1793486581],
@@ -54,7 +56,8 @@ export const WORKS = [
   },
   {
     t: 'Benny Group', c: 'Website dhe dyqane online', k: 'banner',
-    url: 'https://bennygroup.store',
+    url: 'https://www.bennygroup.store', domain: 'bennygroup.store',
+    tags: ['Shopify', 'Gadget-e', 'Trotinetë', 'Gaming'],
     banners: ['/benny-home.jpg', ...shop('bennygroup.store', [
       ['Neon_Night_Electric_Scooter.png', 1792849322],
       ['Gemini_Generated_Image_xtp8l2xtp8l2xtp8.jpg', 1792693501],

@@ -1,30 +1,65 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
+import { useState, useEffect, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import { VMark } from './Logo'
-import { CATS, WORKS } from '../data'
-function Mock({ k }) {
-  const base = 'relative h-full w-full overflow-hidden bg-gradient-to-br from-navy to-ink grid place-items-center'
-  const bars = <div className="space-y-1.5 w-full"><div className="h-2 w-2/3 rounded bg-white/70" /><div className="h-1.5 w-full rounded bg-white/20" /><div className="h-1.5 w-4/5 rounded bg-white/20" /><div className="h-5 w-16 rounded-full bg-cyan mt-2" /></div>
-  if (k === 'laptop') return <div className={base}><div className="w-[68%]"><div className="rounded-t-lg border-2 border-white/25 bg-gradient-to-br from-violet/60 to-electric/60 p-4 aspect-[16/10]">{bars}</div><div className="h-2 rounded-b-lg bg-white/30 mx-[-6%]" /></div></div>
-  if (k === 'phone') return <div className={base}><div className="w-[30%] aspect-[9/18] rounded-2xl border-2 border-white/30 bg-gradient-to-b from-electric/70 to-violet/70 p-2.5">{bars}</div></div>
-  if (k === 'logo') return <div className={base}><div className="grid place-items-center h-24 w-24 rounded-3xl bg-white"><VMark size={56} /></div></div>
-  if (k === 'chart') return <div className={base}><div className="flex items-end gap-2 h-24">{[30, 45, 40, 65, 80, 100].map((h, i) => <div key={i} className="w-5 rounded-t bg-gradient-to-t from-violet to-cyan" style={{ height: `${h}%` }} />)}</div></div>
-  if (k === 'cards') return <div className={base}><div className="grid grid-cols-3 gap-2 w-[70%]">{['from-violet', 'from-electric', 'from-cyan'].map((c, i) => <div key={i} className={`aspect-square rounded-lg bg-gradient-to-br ${c} to-ink/60`} />)}</div></div>
-  return <div className={base}><div className="w-[78%] rounded-xl bg-gradient-to-r from-violet via-electric to-cyan p-5 aspect-[2/1] flex items-center"><div className="w-1/2">{bars}</div></div></div>
+import { WORKS } from '../data'
+
+// Rezervë nëse fotoja nuk ngarkohet
+function Fallback({ t }) {
+  return (
+    <div className="grid h-full w-full place-items-center bg-gradient-to-br from-navy to-ink">
+      <div className="flex flex-col items-center gap-3 text-white/50">
+        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white"><VMark size={38} /></div>
+        <span className="font-display text-sm font-bold">{t}</span>
+      </div>
+    </div>
+  )
 }
-function Shot({ w }) {
+
+function Img({ src, alt, className, eager }) {
   const [failed, setFailed] = useState(false)
-  const src = w.banners && w.banners[0]
-  if (!src || failed) return <Mock k={w.k} />
-  // object-contain: banneri shfaqet i plotë, pa u prerë
-  return <img src={src} alt={`Baner i ${w.t}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-contain object-center" />
+  if (!src || failed) return <Fallback t={alt} />
+  return <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} referrerPolicy="no-referrer" onError={() => setFailed(true)} className={className} />
 }
-function Gallery({ work, start, onClose }) {
-  const [i, setI] = useState(start)
-  const [bad, setBad] = useState(false)
+
+// Dritare shfletuesi me domenin e faqes
+function Browser({ w, onOpen }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1019] shadow-[0_30px_80px_-30px_rgba(139,92,246,0.55)]">
+      <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+        <div className="flex gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        </div>
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1 text-xs text-white/60">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+          <span className="truncate">{w.domain}</span>
+        </div>
+        <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#28c840]">
+          <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#28c840] opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#28c840]" /></span>
+          LIVE
+        </span>
+      </div>
+      <button type="button" onClick={onOpen} aria-label={`Shiko banerët e ${w.t}`} className="group/img relative block w-full overflow-hidden text-left">
+        <div className="aspect-[16/9] overflow-hidden">
+          <Img src={w.banners?.[0]} alt={w.t} eager className="h-full w-full object-cover object-top transition duration-700 group-hover/img:scale-[1.04]" />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition duration-500 group-hover/img:opacity-100" />
+        {w.banners?.length > 1 && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black/75 px-3 py-1.5 text-xs font-semibold text-white">
+            ▦ {w.banners.length} banerë
+          </span>
+        )}
+      </button>
+    </div>
+  )
+}
+
+function Gallery({ work, onClose }) {
+  const [i, setI] = useState(0)
   const n = work.banners.length
-  const go = (d) => { setBad(false); setI((x) => (x + d + n) % n) }
+  const go = useCallback((d) => setI((x) => (x + d + n) % n), [n])
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
@@ -35,58 +70,78 @@ function Gallery({ work, start, onClose }) {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
-  }, [])
+  }, [go, onClose])
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Banerët e ${work.t}`} className="fixed inset-0 z-[100] flex flex-col bg-black/90 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="flex items-center justify-between text-sm text-white/80" onClick={(e) => e.stopPropagation()}>
-        <span className="font-display font-bold">{work.t} <span className="ml-2 font-normal text-white/50">{i + 1} / {n}</span></span>
+    <div role="dialog" aria-modal="true" aria-label={`Banerët e ${work.t}`} className="fixed inset-0 z-[100] flex flex-col bg-black/95 p-4 sm:p-6" onClick={onClose}>
+      <div className="flex items-center justify-between gap-3 text-sm text-white/80" onClick={(e) => e.stopPropagation()}>
+        <span className="font-display font-bold">{work.t}<span className="ml-3 font-normal tabular-nums text-white/50">{i + 1} / {n}</span></span>
         <button onClick={onClose} aria-label="Mbyll galerinë" className="rounded-full border border-white/20 px-4 py-1.5 hover:border-cyan/60">Mbyll ✕</button>
       </div>
-      <div className="relative flex flex-1 items-center justify-center min-h-0" onClick={(e) => e.stopPropagation()}>
-        {n > 1 && <button onClick={() => go(-1)} aria-label="Fotoja e mëparshme" className="absolute left-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl hover:bg-white/20">‹</button>}
-        {bad
-          ? <p className="text-white/60">Fotoja nuk u ngarkua.</p>
-          : <img key={work.banners[i]} src={work.banners[i]} alt={`Baner ${i + 1} i ${work.t}`} referrerPolicy="no-referrer" onError={() => setBad(true)} className="max-h-full max-w-full rounded-2xl object-contain" />}
-        {n > 1 && <button onClick={() => go(1)} aria-label="Fotoja tjetër" className="absolute right-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl hover:bg-white/20">›</button>}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center py-4" onClick={(e) => e.stopPropagation()}>
+        {n > 1 && <button onClick={() => go(-1)} aria-label="Fotoja e mëparshme" className="absolute left-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/10 text-3xl hover:bg-white/20">‹</button>}
+        <div key={work.banners[i]} className="h-full w-full max-w-6xl">
+          <Img src={work.banners[i]} alt={`${work.t} – baner ${i + 1}`} eager className="h-full w-full rounded-2xl object-contain" />
+        </div>
+        {n > 1 && <button onClick={() => go(1)} aria-label="Fotoja tjetër" className="absolute right-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/10 text-3xl hover:bg-white/20">›</button>}
       </div>
-      <div className="mt-3 flex justify-center" onClick={(e) => e.stopPropagation()}>
-        <a href={work.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gradient-to-r from-violet to-electric px-6 py-2 text-sm font-semibold">Hap faqen {work.t} ↗</a>
+      <div className="flex flex-wrap items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
+        <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
+          {work.banners.map((b, k) => (
+            <button key={b} onClick={() => setI(k)} aria-label={`Baneri ${k + 1}`} className={`h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition ${k === i ? 'border-cyan' : 'border-transparent opacity-50 hover:opacity-90'}`}>
+              <Img src={b} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+        <a href={work.url} target="_blank" rel="noopener noreferrer" className="btn-primary">Vizito {work.domain} ↗</a>
       </div>
     </div>
   )
 }
+
 export default function Portfolio() {
-  const [cat, setCat] = useState(CATS[0])
   const [open, setOpen] = useState(null)
-  const cats = CATS.filter((c, i) => i === 0 || WORKS.some((w) => w.c === c))
-  const list = WORKS.filter((w) => cat === CATS[0] || w.c === cat)
   return (
     <section id="portofolio" className="section">
-      <Reveal><h2 className="font-display text-4xl md:text-6xl font-extrabold">PUNËT TONA</h2><p className="mt-4 text-white/60 max-w-xl">Website dhe dyqane online që kemi ndërtuar dhe menaxhuar. Kliko në një projekt për ta parë faqen live.</p></Reveal>
-      <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filtro sipas kategorisë">
-        {cats.map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={`rounded-full border px-5 py-2 text-sm transition ${cat === c ? 'border-transparent bg-gradient-to-r from-violet to-electric' : 'border-white/15 text-white/70 hover:border-cyan/60'}`}>{c}</button>)}
+      <Reveal>
+        <p className="font-display text-sm font-bold tracking-[0.2em] text-cyan">PORTOFOLIO</p>
+        <h2 className="mt-3 font-display text-4xl md:text-6xl font-extrabold">PUNËT TONA</h2>
+        <p className="mt-4 max-w-xl text-white/60">Dyqane online që i kemi ndërtuar dhe që po shesin tani. Hapi live, shiko banerët dhe provoji vetë.</p>
+      </Reveal>
+
+      <div className="mt-16 flex flex-col gap-20 md:gap-28">
+        {WORKS.map((w, idx) => (
+          <motion.article
+            key={w.t}
+            initial={{ opacity: 0.4, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6 }}
+            className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+          >
+            <div className={`lg:col-span-7 ${idx % 2 ? 'lg:order-2' : ''}`}>
+              <Browser w={w} onOpen={() => w.banners?.length && setOpen(w)} />
+            </div>
+            <div className={`min-w-0 lg:col-span-5 ${idx % 2 ? 'lg:order-1' : ''}`}>
+              <span className="font-display text-6xl font-extrabold text-white/[0.07] tabular-nums" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+              <p className="-mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-cyan">{w.c}</p>
+              <h3 className="mt-2 font-display text-3xl md:text-4xl font-extrabold">{w.t}</h3>
+              <p className="mt-4 text-white/65 leading-relaxed">{w.d}</p>
+              {w.tags && (
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {w.tags.map((t) => <li key={t} className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs text-white/75">{t}</li>)}
+                </ul>
+              )}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={w.url} target="_blank" rel="noopener noreferrer" className="btn-primary">Vizito faqen ↗</a>
+                {w.banners?.length > 1 && <button type="button" onClick={() => setOpen(w)} className="btn-ghost">Shiko banerët</button>}
+              </div>
+              <a href={w.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm text-white/45 hover:text-cyan">www.{w.domain}</a>
+            </div>
+          </motion.article>
+        ))}
       </div>
-      <LayoutGroup>
-        <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {list.map((w) => (
-              <motion.article layout key={w.t} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="group overflow-hidden rounded-3xl glass">
-                <button type="button" onClick={() => w.banners?.length && setOpen(w)} aria-label={`Shiko banerët e ${w.t}`} className="relative block w-full overflow-hidden bg-ink text-left">
-                  <div className="aspect-[2/1] overflow-hidden"><div className="h-full w-full transition duration-500 group-hover:scale-[1.03]"><Shot w={w} /></div></div>
-                  {w.banners?.length > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-xs text-white backdrop-blur">{w.banners.length} banerë ›</span>}
-                </button>
-                <div className="p-5">
-                  <p className="text-xs text-cyan">{w.c}</p>
-                  <h3 className="mt-1 font-display font-bold">{w.t}</h3>
-                  {w.d && <p className="mt-2 text-sm text-white/60">{w.d}</p>}
-                  <a href={w.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-cyan transition hover:translate-x-1">Shiko faqen ↗</a>
-                </div>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </LayoutGroup>
-      {open && <Gallery work={open} start={0} onClose={() => setOpen(null)} />}
+
+      {open && <Gallery work={open} onClose={() => setOpen(null)} />}
     </section>
   )
 }
